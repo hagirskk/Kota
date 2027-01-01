@@ -536,27 +536,27 @@ function sunElevation(time) {
 // ---------------------------------------------------------------------------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
 } catch (e) {
   window.__kotaFail && window.__kotaFail('この端末・ブラウザでは 3D 表示 (WebGL) が使えないため起動できません。別のブラウザ (Chrome / Safari の最新版) で開くか、ハードウェアアクセラレーションを有効にしてください。');
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(1);
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const initialSkyColor = getSkyColor(1);
 scene.background = initialSkyColor;
-scene.fog = new THREE.Fog(initialSkyColor, 40, 120);
+scene.fog = new THREE.Fog(initialSkyColor, 24, 64);
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 500);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 80);
 
 // ライト (太陽は昼夜サイクルで動く)
 const sun = new THREE.DirectionalLight(0xffffff, 1.0);
-sun.castShadow = true;
+sun.castShadow = false;
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 sun.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
 sun.shadow.camera.left = -52;
@@ -1617,12 +1617,12 @@ function update(dt) {
   sun.position.set(WORLD_SIZE / 2 + sx, SEA_LEVEL + sy, WORLD_SIZE / 2 + 50);
   sun.intensity = daylight * 1.5;
   sun.color.lerpColors(SUN_LOW, SUN_HIGH, Math.min(1, daylight * 2.5));
-  sun.castShadow = elev > 0.04;
+
   moon.position.set(WORLD_SIZE / 2 - sx, SEA_LEVEL - sy, WORLD_SIZE / 2 - 30);
   moon.intensity = Math.max(0, -elev) * 0.35;
   hemi.color.lerpColors(NIGHT_HEMI, skyColor, Math.min(1, Math.max(0, elev + 0.25) * 2));
   hemi.intensity = 0.3 + daylight * 0.5;
-  scene.fog.near = 30 + daylight * 20;
+  scene.fog.near = 20 + daylight * 10;
 
   cloudGroup.position.x = (gameTime * 0.7) % CLOUD_SPAN;
   waterMat.opacity = 0.66 + 0.06 * Math.sin(gameTime * 1.7);
